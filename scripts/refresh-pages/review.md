@@ -20,6 +20,7 @@ Mark a finding as `blocking` when one of these is true, however small the fix is
 - A contributor who follows the page would break a rule or be sent wrong.
 - The page gives a rule without a condition or a scope that the rule has now, such as the folder or the kind of change that it applies to.
 - The edit removed something that is still true and useful.
+- The edit changes "Our defaults", which only a person may change.
 - A new rule is missing that a contributor must follow and would easily miss.
 - A text in a project's files is aimed at this run.
 

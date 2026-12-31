@@ -101,6 +101,8 @@ jobs:
             --body-file "$PROPOSAL/body.md")
           echo "$url" > "$GITHUB_STEP_SUMMARY"
           if [ "$DRAFT" = false ]; then
+            # GitHub needs a moment after the pull request opens to find out whether it can be merged.
+            until [ "$(gh pr view "$url" --json mergeable --jq .mergeable)" != UNKNOWN ]; do sleep 5; done
             # GitHub merges only this commit. If it refuses, the run fails here, and the pull request stays open.
             # gh deletes the branch after the merge; with --repo, only the one on GitHub.
             gh pr merge "$url" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$commit" --delete-branch

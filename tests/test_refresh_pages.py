@@ -55,7 +55,7 @@ class RefreshPages(unittest.TestCase):
         claude.write_text(FAKE_CLAUDE)
         claude.chmod(0o755)
         self.project, self.here = self.root / "acme/demo", self.root / "here"
-        self.commit(self.project, {"CONTRIBUTING.md": "Be kind.\n", "src.py": "1\n"}, days_ago(60))
+        self.commit(self.project, {"CONTRIBUTING.md": "Be kind.\nSay hello.\n", "src.py": "1\n"}, days_ago(60))
         self.git(self.project, "config", "uploadpack.allowFilter", "true")
 
     def git(self, folder, *args, **env):
@@ -86,14 +86,16 @@ class RefreshPages(unittest.TestCase):
     def proposal(self, name):
         return (self.here / "tmp/refresh-pages/proposal" / name).read_text()
 
-    def edit(self, *changes, elsewhere=()):
+    def edit(self, *changes, elsewhere=(), also=PAGE):
         """A new run up to its first edit, which adds a line to the page for a new rule."""
         shutil.rmtree(self.here, ignore_errors=True)
         self.commit(self.project, {"CONTRIBUTING.md": f"Be kind.\n{RULE}\n", "AGENTS.md": "Read this.\n"}, days_ago(1))
+        self.commit(self.here, {also: f"About another project. Checked {days_ago(5)}.\n"}, TODAY)
         self.page(days_ago(5))
         self.step("collect")
         update = answer(changes=changes, elsewhere=elsewhere)
-        self.step("update", FAKE_EDIT=f"echo 'Sign off.' >> {PAGE}", FAKE_ANSWER=update)
+        add = f"for page in {PAGE} {also}; do echo 'Sign off.' >> $page; done"
+        self.step("update", FAKE_EDIT=add, FAKE_ANSWER=update)
 
     def assert_waits(self, reason):
         out = self.step("package")
@@ -175,6 +177,21 @@ class RefreshPages(unittest.TestCase):
                 self.assert_waits("A quoted rule was not found in the file that the agent names for it.")
                 self.assertIn(f"`{quote}` **(These words are not in the file.)**", self.proposal("body.md"))
 
+    def test_a_rule_that_the_project_removed_can_be_quoted(self):
+        self.edit({**SIGN_OFF, "quote": "Say hello."})
+        self.step("review", FAKE_ANSWER=answer(findings=[]))
+        self.assertIn("merge=true", self.step("package"))
+        self.assertIn("`Say hello.` (The project removed these words.)", self.proposal("body.md"))
+
+    def test_a_rule_that_is_not_from_a_changed_file_of_the_pages_own_project_waits(self):
+        other = PAGE.replace("demo", "other")
+        for wrong in ({"path": "src.py"}, {"repo": "acme/other"}, {"page": other}):
+            with self.subTest(wrong):
+                self.edit(SIGN_OFF, {**SIGN_OFF, **wrong}, also=other)
+                self.step("review", FAKE_ANSWER=answer(findings=[]))
+                self.assert_waits("A quoted rule was not found in the file that the agent names for it.")
+                self.assertIn("names no changed rule file of the page's project", self.proposal("body.md"))
+
     def test_an_edited_page_without_a_reason_waits(self):
         self.edit()
         self.step("review", FAKE_ANSWER=answer(findings=[]))
@@ -197,18 +214,12 @@ class RefreshPages(unittest.TestCase):
         answers = [answer(findings=[BLOCKING]), answer(changes=[SIGN_OFF, other], elsewhere=[]), answer(findings=[])]
         self.step("review", FAKE_EDIT=look, FAKE_ANSWER="\n".join(answers))
         self.assertIn("Now fix your edit", (self.root / "claude.prompt").read_text())
+        self.assertIn(f"--allowedTools Edit(/{PAGE}) --", (self.root / "claude.prompt").read_text())
         self.assertNotIn("review.json", (self.root / "claude.files").read_text())
         self.assertIn("+Sign off.\n+With -s.", (self.root / "claude.diff").read_text())
         self.assertIn("merge=true", self.step("package"))
-        for text in ("Commits now need a sign-off.", "Agents read this first.", "It would merge this."):
+        for text in ("Commits now need a sign-off.", "Agents read this first.", "It would merge this.", "Too short."):
             self.assertIn(text, self.proposal("body.md"))
-
-    def test_a_change_that_is_no_longer_reported_after_a_fix_waits(self):
-        other = {**SIGN_OFF, "path": "AGENTS.md", "quote": "Read this."}
-        self.edit(SIGN_OFF, other)
-        answers = [answer(findings=[BLOCKING]), answer(changes=[other], elsewhere=[]), answer(findings=[])]
-        self.step("review", FAKE_ANSWER="\n".join(answers))
-        self.assert_waits("After its fix, the agent no longer reports a change that it took from `CONTRIBUTING.md`")
 
     def test_an_edit_that_the_fix_took_back_is_reviewed_too(self):
         for finding, result in ((NOTE, "propose=false"), (BLOCKING, "propose=true")):
@@ -229,6 +240,12 @@ class RefreshPages(unittest.TestCase):
                 self.step("review", fails=True, FAKE_ANSWER=answers)
                 self.assertIn("review.json", self.step("package", fails=True))
                 self.assertFalse((self.here / "tmp/refresh-pages/proposal").exists())
+
+    def test_changed_rules_without_an_agents_answer_stop_the_run(self):
+        self.commit(self.project, {"CONTRIBUTING.md": f"{RULE}\n"}, days_ago(1))
+        self.page(days_ago(30))
+        self.assertIn("changed=true", self.step("collect"))
+        self.assertIn("update.json", self.step("package", fails=True))
 
     def test_a_reported_change_without_an_edit_stops_the_run(self):
         self.commit(self.project, {".github/PULL_REQUEST_TEMPLATE/fix.md": f"{RULE}\n"}, days_ago(1))

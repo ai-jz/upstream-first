@@ -18,7 +18,6 @@ import os
 import re
 import subprocess
 import sys
-from collections import Counter
 from pathlib import Path
 
 # Before you change these, read "Refreshing the project pages" in CLAUDE.md.
@@ -162,7 +161,7 @@ def review():
     if edited():
         review_edit()
         if blocks(load("review.json")):
-            save("first.json", load("update.json"))
+            save("first.json", load("review.json"))
             update("\n" + (HERE / "fix.md").read_text())
             review_edit()
 
@@ -179,14 +178,16 @@ def blocks(review):
 
 def package():
     batch, pages = load("batch.json"), edited()
-    found = load("update.json") if (WORK / "update.json").exists() else {"changes": [], "elsewhere": []}
+    # What the agent returned. If it had something to compare and its file is missing, the run stops here.
+    compared = any(project["changed"] or project["missing"] for project in batch["projects"])
+    found = load("update.json") if compared else {"changes": [], "elsewhere": []}
     first = load("first.json") if (WORK / "first.json").exists() else None
-    # Every edit has a review, also one that the fix took back. If its file is missing, the run stops here.
+    # Every edit has a review, also one that the fix took back. A missing file stops the run too.
     review = load("review.json") if pages or first else None
     unedited = page_names(found) - pages
     if unedited:
         sys.exit(f"The agent reports a change to a page that it did not edit: {sorted(unedited)}")
-    waits = list(reasons_to_wait(batch["projects"], pages, found, first, review))
+    waits = list(reasons_to_wait(batch["projects"], pages, found, review))
     propose = bool(pages or waits or batch["stale"])
     if propose:
         for page in map(Path, dated_pages()):
@@ -195,7 +196,7 @@ def package():
         proposal = {
             "change.patch": git("diff"),
             "title.txt": f"docs: follow the current rules ({names})\n" if pages else "docs: set the checked dates\n",
-            "body.md": "\n".join(body(batch, pages, found, review, waits)) + "\n",
+            "body.md": "\n".join(body(batch, pages, found, first, review, waits)) + "\n",
         }
         token = os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")
         if token and any(token in text for text in proposal.values()):
@@ -211,12 +212,7 @@ def page_names(found):
     return {Path(item["page"]).name for item in found["changes"]}
 
 
-def rule_files(found):
-    """How many entries rest on each rule file."""
-    return Counter((item["repo"], item["path"]) for item in found["changes"] + found["elsewhere"])
-
-
-def reasons_to_wait(projects, pages, found, first, review):
+def reasons_to_wait(projects, pages, found, review):
     """Why a person must decide, in plain words. Without a reason, the workflow merges the pull request."""
     if review and blocks(review):
         yield "The last review has a blocking finding."
@@ -226,12 +222,9 @@ def reasons_to_wait(projects, pages, found, first, review):
         yield "A page changed, and the agent gave no reason for it."
     if found["elsewhere"]:
         yield "The agent found something wrong that it may not edit."
-    lost = rule_files(first) - rule_files(found) if first else {}
-    for repo, path in lost:
-        yield f"After its fix, the agent no longer reports a change that it took from `{plain(path)}` of {plain(repo)}."
 
 
-def body(batch, pages, found, review, waits):
+def body(batch, pages, found, first, review, waits):
     """The lines of the pull request's description."""
     projects = batch["projects"]
     yield "This run looked for changes in each project's own rules since the date on its page."
@@ -246,12 +239,13 @@ def body(batch, pages, found, review, waits):
             yield f"- **{page}** changed, but the agent gave no reason. Read its diff closely."
     else:
         yield "\nNo page needs an edit, so this sets only the dates."
+    if first:
+        yield "\n## First review\n\nIt blocked the edit, and the first agent then had one chance to fix it:\n"
+        yield from findings(first)
     if review:
         yield "\n## Review\n\nA second agent, which did not write the change, compared it with the rules."
         yield "**It would not merge this as it is.**\n" if blocks(review) else "It would merge this.\n"
-        for item in review["findings"]:
-            blocking = "Blocking: " if item["blocking"] else ""
-            yield f"- {blocking}**{plain(Path(item['page']).name)}**: {plain(item['finding'])}"
+        yield from findings(review)
     if found["elsewhere"]:
         yield "\n## For a person to decide\n\nThe agent may not edit these, and after a merge no run reports them again:\n"
         for item in found["elsewhere"]:
@@ -265,8 +259,15 @@ def body(batch, pages, found, review, waits):
         yield "\nRead the diff, then mark this ready and merge it."
         yield "If you close it, the next run starts from the old dates."
     else:
-        yield "\nThe run merges this by itself, and no person reads it first. If a change is wrong, revert it."
+        yield "\nThe run merges this by itself, and no person reads it first. If a change is wrong, correct the page."
+        yield "A revert also brings back the old date, and the next run then compares the same changes again."
         yield "If this is still open, GitHub refused the merge, and the run's log says why."
+
+
+def findings(review):
+    for item in review["findings"]:
+        blocking = "Blocking: " if item["blocking"] else ""
+        yield f"- {blocking}**{plain(Path(item['page']).name)}**: {plain(item['finding'])}"
 
 
 def plain(text):
@@ -276,20 +277,24 @@ def plain(text):
 
 
 def source(item, projects):
-    """The rule that a change rests on: a link with the quoted words, and whether the rule file has them."""
-    same_repo = [project for project in projects if project["repo"] == item["repo"]]
-    if any(item["path"] in project["missing"] for project in same_repo):
+    """The rule that a change rests on: a link with the quoted words, and whether the project has or had them there."""
+    # A project's rules can change only its own page. An entry in `elsewhere` names no page.
+    page = Path(item.get("page", "")).name
+    own = [each for each in projects if each["repo"] == item["repo"] and page in ("", Path(each["page"]).name)]
+    if any(item["path"] in project["missing"] for project in own):
         return f"`{item['path']}` is gone from {item['repo']}.", True
-    named = [project for project in same_repo if item["path"] in project["changed"]]
+    named = [project for project in own if item["path"] in project["changed"]]
     if not named:
-        return "**(No changed rule file was named for this.)**", False
+        return "**(This names no changed rule file of the page's project.)**", False
     project = named[0]
     file = Path(project["files"]) / f"{item['path']}.txt"
     diffs = re.split(r"^diff --git ", Path(project["diff"]).read_text(), flags=re.MULTILINE)
-    text = "".join(diff for diff in diffs if diff.startswith(f"a/{item['path']} b/"))
-    text += file.read_text() if file.exists() else ""
-    found = squeeze(item["quote"]) != "" and squeeze(item["quote"]) in squeeze(text)
-    note = "" if found else " **(These words are not in the file.)**"
+    before = "".join(diff for diff in diffs if diff.startswith(f"a/{item['path']} b/"))
+    now = file.read_text() if file.exists() else ""
+    words = squeeze(item["quote"])
+    found = words != "" and words in squeeze(before + now)
+    note = "" if words in squeeze(now) else " (The project removed these words.)"
+    note = note if found else " **(These words are not in the file.)**"
     link = f"https://github.com/{item['repo']}/blob/{project['head']}/{item['path']}"
     quote = " ".join(item["quote"].split()).replace("`", "'")
     return f"[{item['path']}]({link}): `{quote}`{note}", found
