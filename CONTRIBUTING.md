@@ -15,11 +15,12 @@ Open an issue first to change the principles, the checklist before review, or ho
 
 The skill asks for the failing case without and with the change. Here that means:
 
-- **Text that changes what an agent does:** give the same request to two agents with fresh context, one with the old text and one with the new, or without and with a new page. Choose a request that the old text gets wrong, and paste what each agent did. Then check a request that the old text got right. Agents vary, so say how often you ran each.
+- **Text that changes what an agent does:** give the same request to two agents with fresh context, one with the old text and one with the new, or without and with a new page. Choose a request that the old text gets wrong, and one that it gets right. Write down the right answer to each before the first run. Agents vary, so run each request at least three times with each text.
 - **Hook:** add a test that fails without the change, and paste what the hook prints in a real Claude Code session.
 - **A fact about a project:** link the project's own rule, and update the date on its page.
 
 ## The pull request
 
 - Write the title as a Conventional Commit, such as `docs: correct a CI label`.
+- For text that changes what an agent does, add an `## Evaluation` section to the description: the two commits compared, each request and its right answer, and how many of each text's runs were right, such as 2 of 3. Put what each agent did in a collapsed block, wrong answers included.
 - No DCO sign-off or AI attribution is needed.
