@@ -1,7 +1,10 @@
 name: Refresh project pages
 
 # Reads what the projects changed in their contribution rules, and opens a draft pull request when a project page is out
-# of date. CLAUDE.md, "Refreshing the project pages", says how it works and what it needs.
+# of date. CLAUDE.md, "Refreshing the project pages", says how it works. It needs:
+# - the environment `refresh-pages`, limited to the default branch, with the secret CLAUDE_CODE_OAUTH_TOKEN from
+#   `claude setup-token`, which lasts a year;
+# - the repository setting "Allow GitHub Actions to create and approve pull requests".
 on:
   schedule:
     - cron: "23 14 * * 1" # the only place that says how often
@@ -16,7 +19,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment: # holds the Claude token, for the default branch only
+    environment:
       name: refresh-pages
       deployment: false
     permissions:

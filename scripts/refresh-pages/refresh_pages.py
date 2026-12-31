@@ -19,6 +19,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Before you change these, read "Refreshing the project pages" in CLAUDE.md.
+MODEL, EFFORT = "claude-opus-5-6", "xhigh"
+
 HERE = Path(__file__).resolve().parent
 WORK = Path("tmp/refresh-pages")
 PAGES = Path("plugins/upstream-first/skills/contribute-upstream/references")
@@ -49,7 +52,6 @@ SCHEMAS = {
         elsewhere={"type": "array", "items": record(what=TEXT, **SOURCE)},
     ),
     "review": record(
-        verdict={"enum": ["pass", "fail"]},
         findings={"type": "array", "items": record(page=TEXT, blocking={"type": "boolean"}, finding=TEXT)},
     ),
 }
@@ -128,7 +130,7 @@ def compare(page, checked, repo, linked):
 
 def run_agent(role, *flags):
     command = ["claude", "-p", "--restricted", "--strict-mcp-config", "--no-session-persistence"]
-    command += ["--permission-mode", "dontAsk", "--model", "opus", *flags]
+    command += ["--permission-mode", "dontAsk", "--model", MODEL, "--effort", EFFORT, *flags]
     command += ["--output-format", "json", "--json-schema", json.dumps(SCHEMAS[role])]
     done = subprocess.run([*command, (HERE / f"{role}.md").read_text()], stdout=subprocess.PIPE, text=True)
     result = json.loads(done.stdout)
@@ -195,7 +197,8 @@ def body(batch, pages, found):
             yield f"- **{Path(page).name}** changed, but the agent gave no reason. Read its diff closely."
         review = load("review.json")
         yield "\n## Review\n\nA second agent, which did not write the change, compared it with the rules."
-        yield "It would merge this.\n" if review["verdict"] == "pass" else "**It would not merge this as it is.**\n"
+        blocked = any(item["blocking"] for item in review["findings"])
+        yield "**It would not merge this as it is.**\n" if blocked else "It would merge this.\n"
         for item in review["findings"]:
             blocking = "Blocking: " if item["blocking"] else ""
             yield f"- {blocking}**{plain(Path(item['page']).name)}**: {plain(item['finding'])}"
@@ -221,7 +224,10 @@ def plain(text):
 
 def source(item, projects):
     """The rule that a change rests on: a link, and the quoted words after a check that the rule file has them."""
-    named = [project for project in projects if project["repo"] == item["repo"] and item["path"] in project["changed"]]
+    same_repo = [project for project in projects if project["repo"] == item["repo"]]
+    if any(item["path"] in project["missing"] for project in same_repo):
+        return f"`{item['path']}` is gone from {item['repo']}."
+    named = [project for project in same_repo if item["path"] in project["changed"]]
     if not named:
         return "**(No changed rule file was named for this.)**"
     project = named[0]

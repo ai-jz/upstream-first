@@ -90,11 +90,18 @@ class RefreshPages(unittest.TestCase):
         self.page(days_ago(5))
         self.assertIn("acme/demo: CONTRIBUTING.md", self.step("collect"))
 
-    def test_a_broken_link_starts_the_agent(self):
+    def test_a_broken_link_starts_the_agent_and_is_named(self):
         self.page(days_ago(5), link="blob/main/RULES.md")
         out = self.step("collect")
         self.assertIn("acme/demo: RULES.md", out)
         self.assertIn("changed=true", out)
+        change = {"page": PAGE, "what": "The link is gone.", "repo": "acme/demo", "path": "RULES.md", "quote": ""}
+        update = answer(changes=[change], elsewhere=[])
+        self.step("update", FAKE_EDIT=f"echo 'Checked {days_ago(5)}.' > {PAGE}", FAKE_ANSWER=update)
+        self.step("review", FAKE_ANSWER=answer(findings=[]))
+        self.step("package")
+        self.assertIn("`RULES.md` is gone from acme/demo.", self.proposal("body.md"))
+        self.assertIn("It would merge this.", self.proposal("body.md"))
 
     def test_an_old_date_is_renewed(self):
         self.page(days_ago(30))
@@ -112,7 +119,7 @@ class RefreshPages(unittest.TestCase):
         update = answer(changes=[real, made_up], elsewhere=[])
         self.step("update", FAKE_EDIT=f"echo 'Sign off.' >> {PAGE}", FAKE_ANSWER=update)
         finding = {"page": PAGE, "blocking": True, "finding": "Too short."}
-        self.step("review", FAKE_ANSWER=answer(verdict="fail", findings=[finding]))
+        self.step("review", FAKE_ANSWER=answer(findings=[finding]))
         self.assertIn("propose=true", self.step("package"))
         self.assertIn("+Sign off.", self.proposal("change.patch"))
         self.assertIn(f"Checked {TODAY}", self.proposal("change.patch"))
