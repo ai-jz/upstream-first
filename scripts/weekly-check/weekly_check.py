@@ -28,7 +28,7 @@ LINK = re.compile(r"https://github\.com/([\w-]+/[\w.-]*\w)(?:/(?:blob|tree)/main
 # Where projects keep the rules for contributors and their agents. The Markdown files that a page links count too.
 RULES = re.compile(
     r"(?!readme|changelog)[^/]+\.mdx?"  # CONTRIBUTING.md, AGENTS.md, REVIEW.md and others at the top
-    r"|\.github/[^/]+\.md"
+    r"|\.github/(PULL_REQUEST_TEMPLATE/)?[^/]+\.md"
     r"|(.*/)?[^/]*contribut[^/]*(/.*)?\.mdx?"
     r"|(\.(agents|claude)/)?skills/([^/]+-)?pr(-[^/]+)?/SKILL\.md",
     re.IGNORECASE,
@@ -161,6 +161,9 @@ def review():
 def package():
     batch, pages = load("batch.json"), edited()
     found = load("update.json") if (WORK / "update.json").exists() else {"changes": [], "elsewhere": []}
+    unedited = {Path(item["page"]).name for item in found["changes"]} - {Path(page).name for page in pages}
+    if unedited:
+        sys.exit(f"The agent reports a change to a page that it did not edit: {sorted(unedited)}")
     propose = bool(pages or found["elsewhere"] or batch["stale"])
     if propose:
         for page in map(Path, dated_pages()):

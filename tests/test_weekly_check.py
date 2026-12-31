@@ -124,6 +124,14 @@ class WeeklyCheck(unittest.TestCase):
         for link in ("@someone", "https://github.com/acme/demo/pull", "#7"):
             self.assertNotIn(link, body)
 
+    def test_a_reported_change_without_an_edit_stops_the_run(self):
+        self.commit(self.project, {".github/PULL_REQUEST_TEMPLATE/fix.md": f"{RULE}\n"}, days_ago(1))
+        self.page(days_ago(30))
+        self.assertIn("changed=true", self.step("collect"))
+        change = {"page": PAGE, "what": "x", "repo": "acme/demo", "path": "CONTRIBUTING.md", "quote": RULE}
+        self.step("update", FAKE_ANSWER=answer(changes=[change], elsewhere=[]))
+        self.assertIn("demo.md", self.step("package", fails=True))
+
     def test_an_edit_outside_the_pages_stops_the_run(self):
         self.commit(self.project, {"CONTRIBUTING.md": f"{RULE}\n"}, days_ago(1))
         self.page(days_ago(5))
