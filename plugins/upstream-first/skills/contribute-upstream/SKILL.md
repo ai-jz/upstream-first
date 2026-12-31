@@ -35,11 +35,13 @@ The person, not you, is the contributor and answers for the change. Add a DCO si
 
 ## Before writing code
 
+- **Name who met the problem**, and where: an issue, a log, a user. If nobody has, or you have only reproduced it yourself, ask the person whether to go on before you write code.
 - **Look beyond speed.** Wrong status codes, rate limits and differences between models are real problems too.
 - **Search for the same work**, open and closed, by symptom, mechanism and main type names. Link what overlaps and say how yours differs. If it does not differ, stop.
 - **Check whether the project wants a discussion first.** A new feature, public interface change or large diff often needs an approved issue or design proposal.
 - **Reproduce the problem** with the smallest public example that shows it, on the current default branch. Keep the real output.
 - **Explain the cause before fixing it.** Find out why the code is the way it is: the commit that introduced it, its pull request and the review. Where maintainers have given a direction, follow it. If you think the direction is wrong, tell the person; raise it separately, with evidence. Stop and ask first only when following it would make the change itself wrong.
+- **Say what the change makes worse**, such as logs that are harder to debug with, and tell the person before you write code.
 
 ## The change
 
