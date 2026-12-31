@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="t d"><title id="t">Upstream first</title><desc id="d">Two rivers. Above, one person carries a paper boat, a patch, over release after release, and nobody else has it. Below, the same person launches the boat on a stream that joins the river; once it is merged, everyone who uses the project has one.</desc>
+<rect width="1200" height="680" rx="20" fill="#FBF6EC"/>
+<text x="40" y="118" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="32" font-weight="700" fill="#1F2A37" text-anchor="start">Kept local</text>
+<text x="40" y="154" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#5B6675" text-anchor="start">Only you have the patch,</text>
+<text x="40" y="182" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#5B6675" text-anchor="start">and you carry it over</text>
+<text x="40" y="210" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#5B6675" text-anchor="start">every release.</text>
+<path d="M300 222q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0q14.8 10 29.7 0q14.8 -10 29.7 0V274H300Z" fill="#5BA7D1"/>
+<path d="M360 246h70" stroke="#8CC4E3" stroke-width="4" stroke-linecap="round"/>
+<path d="M550 262h50" stroke="#8CC4E3" stroke-width="4" stroke-linecap="round"/>
+<path d="M730 246h80" stroke="#8CC4E3" stroke-width="4" stroke-linecap="round"/>
+<path d="M940 262h60" stroke="#8CC4E3" stroke-width="4" stroke-linecap="round"/>
+<path d="M456 274V172q0-10 10-10h28q10 0 10 10V274Z" fill="#1F2A37"/>
+<text x="480" y="304" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#5B6675" text-anchor="middle">release 1</text>
+<g transform="translate(480 162)" stroke="#1F2A37" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-13 0-13 -16 0 -31 13 -16 13 0M0 -31 0 -59M0 -59-22 -63-20 -84M0 -59 22 -63 20 -84"/><circle cx="0" cy="-78" r="10" fill="#1F2A37" stroke="none"/></g>
+<g transform="translate(480 67) rotate(0) scale(0.72)"><path d="M0-62 26-20H-26Z" fill="#F58A55"/><path d="M0-62 26-20H0Z" fill="#E8622C"/><path d="M-58-30-20-20H20L58-30 34 6H-34Z" fill="#E8622C"/><path d="M-58-30-20-20-34 6Z" fill="#C44A18"/><path d="M58-30 20-20 34 6Z" fill="#F58A55"/></g>
+<path d="M676 274V172q0-10 10-10h28q10 0 10 10V274Z" fill="#1F2A37"/>
+<text x="700" y="304" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#5B6675" text-anchor="middle">release 2</text>
+<g transform="translate(700 162)" stroke="#1F2A37" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-13 0-18 -13 0 -26 18 -13 13 0M0 -26 3 -52M3 -52-19 -56-17 -75M3 -52 25 -56 23 -75"/><circle cx="3" cy="-69" r="10" fill="#1F2A37" stroke="none"/></g>
+<g transform="translate(703 76) rotate(4) scale(0.72)"><path d="M0-62 26-20H-26Z" fill="#F58A55"/><path d="M0-62 26-20H0Z" fill="#E8622C"/><path d="M-58-30-20-20H20L58-30 34 6H-34Z" fill="#E8622C"/><path d="M-58-30-20-20-34 6Z" fill="#C44A18"/><path d="M58-30 20-20 34 6Z" fill="#F58A55"/></g>
+<path transform="translate(741 91)" d="M0-8C5-1 6 2 6 5a6 6 0 0 1-12 0c0-3 1-6 6-13Z" fill="#5BA7D1"/>
+<path d="M896 274V172q0-10 10-10h28q10 0 10 10V274Z" fill="#1F2A37"/>
+<text x="920" y="304" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#5B6675" text-anchor="middle">release 3</text>
+<g transform="translate(920 162)" stroke="#1F2A37" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-13 0-23 -10 0 -21 23 -10 13 0M0 -21 6 -45M6 -45-16 -49-14 -66M6 -45 28 -49 26 -66"/><circle cx="6" cy="-60" r="10" fill="#1F2A37" stroke="none"/></g>
+<g transform="translate(926 85) rotate(8) scale(0.72)"><path d="M0-62 26-20H-26Z" fill="#F58A55"/><path d="M0-62 26-20H0Z" fill="#E8622C"/><path d="M-58-30-20-20H20L58-30 34 6H-34Z" fill="#E8622C"/><path d="M-58-30-20-20-34 6Z" fill="#C44A18"/><path d="M58-30 20-20 34 6Z" fill="#F58A55"/></g>
+<path transform="translate(964 100)" d="M0-8C5-1 6 2 6 5a6 6 0 0 1-12 0c0-3 1-6 6-13Z" fill="#5BA7D1"/>
+<path transform="translate(977 113)" d="M0-8C5-1 6 2 6 5a6 6 0 0 1-12 0c0-3 1-6 6-13Z" fill="#5BA7D1"/>
+<path d="M516 150Q590 94 664 150m-15-2 15 2 1-15M736 150Q810 94 884 150m-15-2 15 2 1-15M956 150Q1030 94 1104 150m-15-2 15 2 1-15" fill="none" stroke="#E8622C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="456" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="32" font-weight="700" fill="#1F2A37" text-anchor="start">Upstream first</text>
+<text x="40" y="492" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#5B6675" text-anchor="start">Put it where everyone</text>
+<text x="40" y="520" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="21" font-weight="400" fill="#5B6675" text-anchor="start">can use it.</text>
+<path d="M560 560q15.0 -10 30.0 0q15.0 10 30.0 0q15.0 -10 30.0 0q15.0 10 30.0 0q15.0 -10 30.0 0q15.0 10 30.0 0q15.0 -10 30.0 0q15.0 10 30.0 0q15.0 -10 30.0 0q15.0 10 30.0 0q15.0 -10 30.0 0q15.0 10 30.0 0q15.0 -10 30.0 0q15.0 10 30.0 0q15.0 -10 30.0 0q15.0 10 30.0 0q15.0 -10 30.0 0q15.0 10 30.0 0q15.0 -10 30.0 0q15.0 10 30.0 0V612H560Z" fill="#5BA7D1"/>
+<path d="M620 584h70" stroke="#8CC4E3" stroke-width="4" stroke-linecap="round"/>
+<path d="M810 600h50" stroke="#8CC4E3" stroke-width="4" stroke-linecap="round"/>
+<path d="M990 584h80" stroke="#8CC4E3" stroke-width="4" stroke-linecap="round"/>
+<path d="M300 612V474q0-6 6-6h66q12 0 12 12V512H452C540 512 545 574 620 584Q690 594 720 612Z" fill="#1F2A37"/>
+<path d="M384 494q10-7 20 0t20 0 20 0C530 492 540 557 650 560L650 588L620 584C545 574 540 512 452 512H384Z" fill="#5BA7D1"/>
+<g transform="translate(344 468)" stroke="#1F2A37" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-16 0-4-30 14 0M-4-30 6-60M5-55 36-46M5-55 32-32"/><circle cx="12" cy="-77" r="10" fill="#1F2A37" stroke="none"/></g>
+<g transform="translate(462 496) rotate(9) scale(0.78)"><path d="M0-62 26-20H-26Z" fill="#F58A55"/><path d="M0-62 26-20H0Z" fill="#E8622C"/><path d="M-58-30-20-20H20L58-30 34 6H-34Z" fill="#E8622C"/><path d="M-58-30-20-20-34 6Z" fill="#C44A18"/><path d="M58-30 20-20 34 6Z" fill="#F58A55"/></g>
+<text x="470" y="430" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="21" font-weight="700" fill="#C44A18" text-anchor="middle">your patch</text>
+<text x="596" y="516" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="21" font-weight="700" fill="#1F2A37" text-anchor="middle">merged</text>
+<path d="M596 526V542m-7-7 7 7 7-7" stroke="#1F2A37" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g transform="translate(681 572) rotate(-3)"><g stroke="#1F2A37" stroke-width="7" stroke-linecap="round" fill="none"><path d="M0-20V-72M0-66-20-94M0-66 20-94"/><circle cx="0" cy="-91" r="10" fill="#1F2A37" stroke="none"/></g></g>
+<g transform="translate(700 564) rotate(-3) scale(0.78)"><path d="M0-62 26-20H-26Z" fill="#F58A55"/><path d="M0-62 26-20H0Z" fill="#E8622C"/><path d="M-58-30-20-20H20L58-30 34 6H-34Z" fill="#E8622C"/><path d="M-58-30-20-20-34 6Z" fill="#C44A18"/><path d="M58-30 20-20 34 6Z" fill="#F58A55"/></g>
+<g transform="translate(782 572) rotate(3)"><g stroke="#2F7F86" stroke-width="7" stroke-linecap="round" fill="none"><path d="M0-20V-72M0-66-20-94M0-66 21-88"/><circle cx="0" cy="-91" r="10" fill="#2F7F86" stroke="none"/></g></g>
+<g transform="translate(801 564) rotate(3) scale(0.78)"><path d="M0-62 26-20H-26Z" fill="#F58A55"/><path d="M0-62 26-20H0Z" fill="#E8622C"/><path d="M-58-30-20-20H20L58-30 34 6H-34Z" fill="#E8622C"/><path d="M-58-30-20-20-34 6Z" fill="#C44A18"/><path d="M58-30 20-20 34 6Z" fill="#F58A55"/></g>
+<g transform="translate(883 572) rotate(-2)"><g stroke="#8A4F7D" stroke-width="7" stroke-linecap="round" fill="none"><path d="M0-20V-72M0-66-20-94M0-66 20-94"/><circle cx="0" cy="-91" r="10" fill="#8A4F7D" stroke="none"/></g></g>
+<g transform="translate(902 564) rotate(-2) scale(0.78)"><path d="M0-62 26-20H-26Z" fill="#F58A55"/><path d="M0-62 26-20H0Z" fill="#E8622C"/><path d="M-58-30-20-20H20L58-30 34 6H-34Z" fill="#E8622C"/><path d="M-58-30-20-20-34 6Z" fill="#C44A18"/><path d="M58-30 20-20 34 6Z" fill="#F58A55"/></g>
+<g transform="translate(984 572) rotate(3)"><g stroke="#4F7F3F" stroke-width="7" stroke-linecap="round" fill="none"><path d="M0-20V-72M0-66-20-94M0-66 21-88"/><circle cx="0" cy="-91" r="10" fill="#4F7F3F" stroke="none"/></g></g>
+<g transform="translate(1003 564) rotate(3) scale(0.78)"><path d="M0-62 26-20H-26Z" fill="#F58A55"/><path d="M0-62 26-20H0Z" fill="#E8622C"/><path d="M-58-30-20-20H20L58-30 34 6H-34Z" fill="#E8622C"/><path d="M-58-30-20-20-34 6Z" fill="#C44A18"/><path d="M58-30 20-20 34 6Z" fill="#F58A55"/></g>
+<g transform="translate(1085 572) rotate(-3)"><g stroke="#B57A1E" stroke-width="7" stroke-linecap="round" fill="none"><path d="M0-20V-72M0-66-20-94M0-66 20-94"/><circle cx="0" cy="-91" r="10" fill="#B57A1E" stroke="none"/></g></g>
+<g transform="translate(1104 564) rotate(-3) scale(0.78)"><path d="M0-62 26-20H-26Z" fill="#F58A55"/><path d="M0-62 26-20H0Z" fill="#E8622C"/><path d="M-58-30-20-20H20L58-30 34 6H-34Z" fill="#E8622C"/><path d="M-58-30-20-20-34 6Z" fill="#C44A18"/><path d="M58-30 20-20 34 6Z" fill="#F58A55"/></g>
+<text x="700" y="642" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#1F2A37" text-anchor="middle">you</text>
+<text x="948" y="642" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="19" font-weight="600" fill="#1F2A37" text-anchor="middle">everyone else who uses the project</text>
+<text x="428" y="72" font-family="-apple-system,'Segoe UI',Inter,Helvetica,Arial,sans-serif" font-size="21" font-weight="700" fill="#C44A18" text-anchor="end">your patch</text>
+</svg>

@@ -1,0 +1,5 @@
+{
+  "name": "upstream-first",
+  "description": "Contribute to open-source LLM serving projects to the maintainers' standard.",
+  "skills": "./skills/"
+}

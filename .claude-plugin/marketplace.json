@@ -1,0 +1,12 @@
+{
+  "name": "upstream-first",
+  "description": "Skills for contributing to open-source LLM serving projects.",
+  "owner": { "name": "ai-jz", "url": "https://github.com/ai-jz" },
+  "plugins": [
+    {
+      "name": "upstream-first",
+      "source": "./plugins/upstream-first",
+      "description": "Contribute to open-source LLM serving projects to the maintainers' standard."
+    }
+  ]
+}

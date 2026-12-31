@@ -1,0 +1,6 @@
+{
+  "name": "upstream-first",
+  "author": { "name": "ai-jz", "url": "https://github.com/ai-jz" },
+  "license": "Apache-2.0",
+  "description": "Contribute to open-source LLM serving projects to the maintainers' standard."
+}
