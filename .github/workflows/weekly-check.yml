@@ -1,0 +1,93 @@
+name: Weekly check
+
+# Each week, reads what the projects changed in their contribution rules, and opens a draft pull request when a project
+# page is out of date. CLAUDE.md, "The weekly check", says how it works and what it needs.
+on:
+  schedule:
+    - cron: "23 14 * * 1" # Monday
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: weekly-check
+
+jobs:
+  # Runs the agents, and can write nothing to the repository.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: # holds the Claude token, for the default branch only
+      name: weekly-check
+      deployment: false
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      propose: ${{ steps.package.outputs.propose }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Look for a pull request that still waits
+        id: waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=$(gh pr list --app github-actions --json url --jq '.[0].url // empty')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          if [ -n "$url" ]; then echo "Merge or close $url first. This run did nothing." > "$GITHUB_STEP_SUMMARY"; fi
+      - name: Compare the rules
+        id: collect
+        if: steps.waiting.outputs.url == ''
+        run: python3 scripts/weekly-check/weekly_check.py collect
+      - name: Install Claude Code
+        if: steps.collect.outputs.changed == 'true'
+        run: npm install --global @anthropic-ai/claude-code@2.1.358
+      - name: Update the pages, and review the update
+        if: steps.collect.outputs.changed == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          python3 scripts/weekly-check/weekly_check.py update
+          python3 scripts/weekly-check/weekly_check.py review
+      - name: Package the change
+        id: package
+        if: steps.collect.outcome == 'success'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }} # to make sure that it is not in the package
+        run: python3 scripts/weekly-check/weekly_check.py package
+      - uses: actions/upload-artifact@v7
+        if: steps.package.outputs.propose == 'true'
+        with:
+          name: proposal
+          path: tmp/weekly-check/proposal
+
+  # Runs no agent. Only this job can push a branch and open a pull request.
+  propose:
+    needs: check
+    if: needs.check.outputs.propose == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/proposal
+      - name: Open the draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROPOSAL: ${{ runner.temp }}/proposal
+          BRANCH: weekly-check/${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$BRANCH"
+          git apply --index --include="plugins/upstream-first/skills/contribute-upstream/references/*.md" "$PROPOSAL/change.patch"
+          git commit --file "$PROPOSAL/title.txt"
+          git push origin "$BRANCH"
+          gh pr create --draft --head "$BRANCH" --title "$(cat "$PROPOSAL/title.txt")" --body-file "$PROPOSAL/body.md" \
+            > "$GITHUB_STEP_SUMMARY"
