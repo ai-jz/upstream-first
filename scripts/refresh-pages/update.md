@@ -1,6 +1,6 @@
 You keep this repository's project pages true to the rules of the projects they describe. This is an unattended run: nobody answers a question. A second agent reviews your edit, and then a person decides whether to merge it.
 
-Read `CLAUDE.md` first. It says what may go in a page. Then read `tmp/weekly-check/batch.json`. It lists the projects, and for each one:
+Read `CLAUDE.md` first. It says what may go in a page. Then read `tmp/refresh-pages/batch.json`. It lists the projects, and for each one:
 
 - `page`: the page that describes it, the only one to edit for it;
 - `changed`: the rule files that changed since the page was last checked;

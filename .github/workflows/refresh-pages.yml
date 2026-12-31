@@ -1,15 +1,15 @@
-name: Weekly check
+name: Refresh project pages
 
-# Each week, reads what the projects changed in their contribution rules, and opens a draft pull request when a project
-# page is out of date. CLAUDE.md, "The weekly check", says how it works and what it needs.
+# Reads what the projects changed in their contribution rules, and opens a draft pull request when a project page is out
+# of date. CLAUDE.md, "Refreshing the project pages", says how it works and what it needs.
 on:
   schedule:
-    - cron: "23 14 * * 1" # Monday
+    - cron: "23 14 * * 1" # the only place that says how often
   workflow_dispatch:
 
 permissions: {}
 
-concurrency: weekly-check
+concurrency: refresh-pages
 
 jobs:
   # Runs the agents, and can write nothing to the repository.
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: # holds the Claude token, for the default branch only
-      name: weekly-check
+      name: refresh-pages
       deployment: false
     permissions:
       contents: read
@@ -39,7 +39,7 @@ jobs:
       - name: Compare the rules
         id: collect
         if: steps.waiting.outputs.url == ''
-        run: python3 scripts/weekly-check/weekly_check.py collect
+        run: python3 scripts/refresh-pages/refresh_pages.py collect
       - name: Install Claude Code
         if: steps.collect.outputs.changed == 'true'
         run: npm install --global @anthropic-ai/claude-code@2.1.358
@@ -48,19 +48,19 @@ jobs:
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
-          python3 scripts/weekly-check/weekly_check.py update
-          python3 scripts/weekly-check/weekly_check.py review
+          python3 scripts/refresh-pages/refresh_pages.py update
+          python3 scripts/refresh-pages/refresh_pages.py review
       - name: Package the change
         id: package
         if: steps.collect.outcome == 'success'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }} # to make sure that it is not in the package
-        run: python3 scripts/weekly-check/weekly_check.py package
+        run: python3 scripts/refresh-pages/refresh_pages.py package
       - uses: actions/upload-artifact@v7
         if: steps.package.outputs.propose == 'true'
         with:
           name: proposal
-          path: tmp/weekly-check/proposal
+          path: tmp/refresh-pages/proposal
 
   # Runs no agent. Only this job can push a branch and open a pull request.
   propose:
@@ -81,7 +81,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PROPOSAL: ${{ runner.temp }}/proposal
-          BRANCH: weekly-check/${{ github.run_id }}-${{ github.run_attempt }}
+          BRANCH: refresh-pages/${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

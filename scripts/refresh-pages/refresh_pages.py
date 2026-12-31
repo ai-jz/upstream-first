@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Keep the project pages true to the contribution rules of the projects they describe.
 
-    weekly_check.py collect   find what each project changed in its rules since its page was last checked
-    weekly_check.py update    let an agent edit the pages from that
-    weekly_check.py review    let a second agent, which did not write the edit, review it
-    weekly_check.py package   check the edit, set the dates, and write the patch and the pull request's text
+    refresh_pages.py collect   find what each project changed in its rules since its page was last checked
+    refresh_pages.py update    let an agent edit the pages from that
+    refresh_pages.py review    let a second agent, which did not write the edit, review it
+    refresh_pages.py package   check the edit, set the dates, and write the patch and the pull request's text
 
-Run them from the repository root, in this order. They work in tmp/weekly-check/, which git ignores.
-`.github/workflows/weekly-check.yml` runs them each week and opens the pull request. A page takes part when it says
+Run them from the repository root, in this order. They work in tmp/refresh-pages/, which git ignores.
+`.github/workflows/refresh-pages.yml` runs them and opens the pull request. A page takes part when it says
 "Checked YYYY-MM-DD"; that date is the only state from one run to the next.
 """
 
@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-WORK = Path("tmp/weekly-check")
+WORK = Path("tmp/refresh-pages")
 PAGES = Path("plugins/upstream-first/skills/contribute-upstream/references")
 CHECKED = re.compile(r"\bChecked (\d{4}-\d\d-\d\d)\b")
 # A link to a project's repository, or to a file in it; not one to an issue or a pull request.
@@ -186,7 +186,7 @@ def package():
 def body(batch, pages, found):
     """The lines of the pull request's description."""
     projects = batch["projects"]
-    yield "The weekly check looked for changes in each project's own rules since the date on its page."
+    yield "This run looked for changes in each project's own rules since the date on its page."
     if pages:
         yield "\n## What changes\n"
         for item in found["changes"]:

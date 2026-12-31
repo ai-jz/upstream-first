@@ -33,11 +33,11 @@ claude plugin validate .
 
 Link each repository that a project page covers on that page, because agents find the page by the repository's name. To cover the project with the hook, add its owner, or one repository as `<owner>/<repo>`, to `UPSTREAMS` in `plugins/upstream-first/hooks/draft_until_ready.py`.
 
-## The weekly check
+## Refreshing the project pages
 
-Each Monday, [`weekly-check.yml`](.github/workflows/weekly-check.yml) compares each project's rule files with what they were on the "Checked" date of its page. When some changed, one agent edits the pages, a second agent reviews the edit, and the run opens a draft pull request that shows the rule behind each change. A person reads the diff, marks it ready and merges it.
+On its schedule, [`refresh-pages.yml`](.github/workflows/refresh-pages.yml) compares each project's rule files with what they were on the "Checked" date of its page. When some changed, one agent edits the pages, a second agent reviews the edit, and the run opens a draft pull request that shows the rule behind each change. A person reads the diff, marks it ready and merges it.
 
 - **A page takes part** when it has a "Checked" date and links the project's repository. There is no other state: a merge sets the dates, and the next run starts from them. While a pull request from an earlier run is open, a run does nothing.
-- **When no page needs an edit**, there is a pull request only if the agent reports something that it may not edit, or if a date is four weeks old. It sets the dates.
-- **It needs** the environment `weekly-check`, limited to the default branch, with the secret `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`, which lasts a year. It also needs the repository setting "Allow GitHub Actions to create and approve pull requests".
-- **To change a prompt** in `scripts/weekly-check/`, try it on rules that really changed: in a throwaway clone, put an older date and the older text on a page, commit that, and run the steps that `weekly_check.py` lists.
+- **When no page needs an edit**, there is a pull request only if the agent reports something that it may not edit, or if a date is older than `STALE` in the script. It sets the dates.
+- **It needs** the environment `refresh-pages`, limited to the default branch, with the secret `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`, which lasts a year. It also needs the repository setting "Allow GitHub Actions to create and approve pull requests".
+- **To change a prompt** in `scripts/refresh-pages/`, try it on rules that really changed: in a throwaway clone, put an older date and the older text on a page, commit that, and run the steps that `refresh_pages.py` lists.

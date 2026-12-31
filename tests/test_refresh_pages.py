@@ -1,4 +1,4 @@
-"""Run the weekly check's steps against a small project on disk, with a fake `claude` that does what a test tells it."""
+"""Run the refresh's steps against a small project on disk, with a fake `claude` that does what a test tells it."""
 
 import datetime
 import json
@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/weekly-check/weekly_check.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/refresh-pages/refresh_pages.py"
 PAGE = "plugins/upstream-first/skills/contribute-upstream/references/demo.md"
 RULE = "Every commit needs a sign-off."
 TODAY = datetime.datetime.now(datetime.timezone.utc).date()
@@ -27,7 +27,7 @@ def answer(**result):
     return json.dumps({"is_error": False, "structured_output": result})
 
 
-class WeeklyCheck(unittest.TestCase):
+class RefreshPages(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -74,7 +74,7 @@ class WeeklyCheck(unittest.TestCase):
         return done.stderr if fails else done.stdout
 
     def proposal(self, name):
-        return (self.here / "tmp/weekly-check/proposal" / name).read_text()
+        return (self.here / "tmp/refresh-pages/proposal" / name).read_text()
 
     def test_code_changes_and_old_rules_start_no_agent(self):
         self.commit(self.project, {"src.py": "2\n"}, days_ago(1))

@@ -1,6 +1,6 @@
 Another agent edited this repository's project pages after some projects changed their contribution rules. Review its edit. You did not write it, and a person will read your review to decide whether to merge it.
 
-Read `CLAUDE.md` first. It says what may go in a page. Then read, in `tmp/weekly-check/`:
+Read `CLAUDE.md` first. It says what may go in a page. Then read, in `tmp/refresh-pages/`:
 
 - `page.diff`: the edit;
 - `update.json`: the reason and the quoted rule for each change;
