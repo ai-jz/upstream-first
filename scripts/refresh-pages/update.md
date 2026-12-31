@@ -1,4 +1,4 @@
-You keep this repository's project pages true to the rules of the projects they describe. This is an unattended run: nobody answers a question. A second agent reviews your edit, and then a person decides whether to merge it.
+You keep this repository's project pages true to the rules of the projects they describe. This is an unattended run: nobody answers a question. A second agent reviews your edit. If it finds nothing blocking, the edit is merged, and no person reads it first.
 
 Read "What may go in" in `CLAUDE.md` first; its other sections are about other work. Then read `tmp/refresh-pages/batch.json`. It lists the projects, and for each one:
 
@@ -17,7 +17,7 @@ Most changes need no edit. A page links the project's rules and does not repeat 
 
 When you edit:
 
-- Make the smallest edit, in the words and the style of the page. Say only what the rule says, with its conditions.
+- Make the smallest edit, in the words and the style of the page. Say only what the rule says now, with its conditions, such as the folder or the kind of change that it applies to.
 - Remove a broken link when the files do not show where its target went.
 - Leave "Our defaults" as it is, because people chose those.
 - Leave the "Checked" date as it is. A later step sets it.

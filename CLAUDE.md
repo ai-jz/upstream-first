@@ -35,8 +35,10 @@ Link each repository that a project page covers on that page, because agents fin
 
 ## Refreshing the project pages
 
-On its schedule, [`refresh-pages.yml`](.github/workflows/refresh-pages.yml) compares each project's rule files with what they were on the "Checked" date of its page. When some changed, one agent edits the pages, a second agent reviews the edit, and the run opens a draft pull request that shows the rule behind each change. A person reads the diff, marks it ready and merges it.
+On its schedule, [`refresh-pages.yml`](.github/workflows/refresh-pages.yml) compares each project's rule files with what they were on the "Checked" date of its page. When some changed, one agent edits the pages and a second agent reviews the edit. If the review finds something blocking, the first agent fixes the edit once, and the second reviews it again. The run then opens a pull request that shows the rule behind each change.
+
+**These page updates are the one change to this repository that no person reads first.** The run merges its pull request when the last review has nothing blocking, every quoted rule is in the project's file, every changed page has a reason, a fix dropped no reported change, and the agent found nothing wrong that it may not edit. Otherwise the pull request stays a draft and says why it waits for a person. Two limits hold whatever the agents write: they can edit only the pages with a "Checked" date, and the job that pushes and merges runs no agent. A revert undoes a wrong update, but it also brings back the old dates, so the next run compares the same changes again. To prevent that, correct the page instead and keep the new date.
 
 - **A page takes part** when it has a "Checked" date and links the project's repository. There is no other state: a merge sets the dates, and the next run starts from them. While a pull request from an earlier run is open, a run does nothing.
-- **When no page needs an edit**, there is a pull request only if the agent reports something that it may not edit, or if a date is as old as `STALE` in the script. It sets the dates.
+- **When no page needs an edit**, there is a pull request only if something waits for a person, or if a date is as old as `STALE` in the script. It sets the dates.
 - **To change a prompt, the model or its effort** in `scripts/refresh-pages/`, first read the model's current prompting guide. Then try the change on rules that really changed: in a throwaway clone, put an older date and the older text on a page, commit that, and run the steps that `refresh_pages.py` lists.

@@ -27,7 +27,7 @@ The skill [says more about each](plugins/upstream-first/skills/contribute-upstre
 | [From internal work to upstream](plugins/upstream-first/skills/contribute-upstream/references/internal-to-upstream.md) | Public evidence for a performance gain, and keeping internal information out |
 | [Worked example](plugins/upstream-first/skills/contribute-upstream/references/worked-example.md) | Follows a small merged fix, and what its review changed |
 | [Draft hook](plugins/upstream-first/hooks/draft_until_ready.py) | Keeps an upstream pull request a draft until the agent has answered a short checklist |
-| [Page refresh](.github/workflows/refresh-pages.yml) | Looks for changes in each project's own rules, and proposes an update when a reference page is out of date |
+| [Page refresh](.github/workflows/refresh-pages.yml) | Updates a reference page when the project's own rules change. A second agent reviews the update, and a person decides when a check fails |
 
 The skill gives an agent no authority. It needs your go-ahead to publish, once for each task, and to merge, once for each pull request. You read the whole diff before a pull request is ready for review.
 

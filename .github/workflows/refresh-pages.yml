@@ -1,7 +1,8 @@
 name: Refresh project pages
 
-# Reads what the projects changed in their contribution rules, and opens a draft pull request when a project page is out
-# of date. CLAUDE.md, "Refreshing the project pages", says how it works. It needs:
+# Reads what the projects changed in their contribution rules, and opens a pull request when a project page is out of
+# date. It merges that pull request, or leaves it a draft when a person must decide. CLAUDE.md, "Refreshing the project
+# pages", says how it works. It needs:
 # - the environment `refresh-pages`, limited to the default branch, with the secret CLAUDE_CODE_OAUTH_TOKEN from
 #   `claude setup-token`, which lasts a year;
 # - the repository setting "Allow GitHub Actions to create and approve pull requests".
@@ -26,7 +27,9 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
+      # Both come from a step that runs no agent.
       propose: ${{ steps.package.outputs.propose }}
+      merge: ${{ steps.package.outputs.merge }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,7 +49,7 @@ jobs:
       - name: Install Claude Code
         if: steps.collect.outputs.changed == 'true'
         run: npm install --global @anthropic-ai/claude-code@2.1.358
-      - name: Update the pages, and review the update
+      - name: Update the pages, review the update, and fix it at most once
         if: steps.collect.outputs.changed == 'true'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -65,7 +68,7 @@ jobs:
           name: proposal
           path: tmp/refresh-pages/proposal
 
-  # Runs no agent. Only this job can push a branch and open a pull request.
+  # Runs no agent. Only this job can push a branch, open a pull request and merge it.
   propose:
     needs: check
     if: needs.check.outputs.propose == 'true'
@@ -80,9 +83,10 @@ jobs:
         with:
           name: proposal
           path: ${{ runner.temp }}/proposal
-      - name: Open the draft pull request
+      - name: Open the pull request, and merge it unless a person must decide
         env:
           GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ needs.check.outputs.merge != 'true' }}
           PROPOSAL: ${{ runner.temp }}/proposal
           BRANCH: refresh-pages/${{ github.run_id }}-${{ github.run_attempt }}
         run: |
@@ -91,6 +95,13 @@ jobs:
           git switch --create "$BRANCH"
           git apply --index --include="plugins/upstream-first/skills/contribute-upstream/references/*.md" "$PROPOSAL/change.patch"
           git commit --file "$PROPOSAL/title.txt"
+          commit=$(git rev-parse HEAD)
           git push origin "$BRANCH"
-          gh pr create --draft --head "$BRANCH" --title "$(cat "$PROPOSAL/title.txt")" --body-file "$PROPOSAL/body.md" \
-            > "$GITHUB_STEP_SUMMARY"
+          url=$(gh pr create --draft="$DRAFT" --head "$BRANCH" --title "$(cat "$PROPOSAL/title.txt")" \
+            --body-file "$PROPOSAL/body.md")
+          echo "$url" > "$GITHUB_STEP_SUMMARY"
+          if [ "$DRAFT" = false ]; then
+            # GitHub merges only this commit. If it refuses, the run fails here, and the pull request stays open.
+            # gh deletes the branch after the merge; with --repo, only the one on GitHub.
+            gh pr merge "$url" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$commit" --delete-branch
+          fi
