@@ -53,7 +53,7 @@ SCHEMAS = {
         elsewhere={"type": "array", "items": record(what=TEXT, **SOURCE)},
     ),
     "review": record(
-        findings={"type": "array", "items": record(page=TEXT, blocking={"type": "boolean"}, finding=TEXT)},
+        findings={"type": "array", "items": record(page=TEXT, finding=TEXT, blocking={"type": "boolean"})},
     ),
 }
 
@@ -220,8 +220,14 @@ def reasons_to_wait(projects, pages, found, review):
         yield "A quoted rule was not found in the file that the agent names for it."
     if pages - page_names(found):
         yield "A page changed, and the agent gave no reason for it."
+    if any(defaults((PAGES / page).read_text()) != defaults(git("show", f"HEAD:{PAGES / page}")) for page in pages):
+        yield 'The edit changes "Our defaults", which only a person may change.'
     if found["elsewhere"]:
         yield "The agent found something wrong that it may not edit."
+
+
+def defaults(text):
+    return re.findall(r"^## Our defaults$.*?(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
 
 
 def body(batch, pages, found, first, review, waits):

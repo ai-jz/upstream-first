@@ -203,6 +203,22 @@ class RefreshPages(unittest.TestCase):
         self.assert_waits("The agent found something wrong that it may not edit.")
         self.assertIn("A default is wrong.", self.proposal("body.md"))
 
+    def test_a_change_of_our_defaults_waits(self):
+        self.edit(SIGN_OFF)
+        page = self.here / PAGE
+        page.write_text(page.read_text().replace("Checked", "\n## Our defaults\n\nOurs.\n\n## CI\n\nChecked"))
+        self.git(self.here, "commit", "--quiet", "-am", "x")
+        for old, waits in (("Ours.", True), ("## CI\n", False)):
+            with self.subTest(old):
+                shutil.rmtree(self.here / "tmp/refresh-pages/proposal", ignore_errors=True)
+                self.git(self.here, "checkout", "--quiet", PAGE)
+                page.write_text(page.read_text().replace(old, f"{old} New."))
+                self.step("review", FAKE_ANSWER=answer(findings=[]))
+                if waits:
+                    self.assert_waits('The edit changes "Our defaults", which only a person may change.')
+                else:
+                    self.assertIn("merge=true", self.step("package"))
+
     def test_a_fix_is_reviewed_again_and_merges(self):
         self.edit(SIGN_OFF)
         other = {**SIGN_OFF, "what": "Agents read this first.", "path": "AGENTS.md", "quote": "Read this."}

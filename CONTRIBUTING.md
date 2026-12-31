@@ -17,7 +17,7 @@ The skill asks for the failing case without and with the change. Here that means
 
 - **Text that changes what an agent does:** give the same request to two agents with fresh context, one with the old text and one with the new, or without and with a new page. Choose a request that the old text gets wrong, and paste what each agent did. Then check a request that the old text got right. Agents vary, so say how often you ran each.
 - **Hook:** add a test that fails without the change, and paste what the hook prints in a real Claude Code session.
-- **A fact about a project:** link the project's own rule, and update the date on its page.
+- **A fact about a project:** link the project's own rule, and leave the date on its page as it is.
 
 ## The pull request
 
