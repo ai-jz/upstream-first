@@ -141,6 +141,23 @@ class RefreshPages(unittest.TestCase):
         self.assertIn("merge=true", out)
         self.assertIn(f"Checked {TODAY}.", self.proposal("change.patch"))
 
+    def test_changed_rules_without_an_edit_are_reviewed_before_the_dates_are_renewed(self):
+        self.commit(self.project, {"CONTRIBUTING.md": f"Be kind.\n{RULE}\n"}, days_ago(1))
+        self.page(days_ago(30))
+        nothing = answer(changes=[], elsewhere=[])
+        for finding, merge in ((NOTE, "merge=true"), (BLOCKING, "merge=false")):
+            with self.subTest(merge):
+                shutil.rmtree(self.here / "tmp", ignore_errors=True)
+                self.git(self.here, "checkout", "--quiet", PAGE)
+                self.step("collect")
+                self.step("update", FAKE_ANSWER=nothing)
+                self.assertIn("review.json", self.step("package", fails=True))
+                review = answer(findings=[finding])
+                self.step("review", FAKE_ANSWER="\n".join([review, nothing, review]))
+                out = self.step("package")
+                self.assertIn("propose=true", out)
+                self.assertIn(merge, out)
+
     def test_an_edit_is_proposed_with_its_rule_and_its_review(self):
         self.commit(self.project, {"CONTRIBUTING.md": f"Be kind.\n{RULE}\n"}, days_ago(1))
         self.page(days_ago(5))

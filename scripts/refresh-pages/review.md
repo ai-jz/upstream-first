@@ -2,7 +2,7 @@ Another agent edited this repository's project pages after some projects changed
 
 Read "What may go in" in `CLAUDE.md` first; its other sections are about other work. Then read, in `tmp/refresh-pages/`:
 
-- `page.diff`: the edit, empty if the agent took all of it back;
+- `page.diff`: the edit, empty if the agent found nothing to edit or took all of it back. Then judge whether the pages are right as they are, because the merge sets their dates and no later run sees these changes;
 - `update.json`: the reason and the quoted rule for each change, and in `elsewhere` what the agent found wrong but may not edit;
 - `batch.json`: for each project, its page and the rule files that changed, with the `diff` of those files and, in `files`, their full current text, `.txt` added to each name.
 

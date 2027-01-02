@@ -99,7 +99,7 @@ def collect():
     save("batch.json", {"today": str(today), "stale": stale, "projects": projects})
     for project in projects:
         print(f"{project['repo']}: {', '.join(project['changed'] + project['missing']) or 'no rule changed'}")
-    output("changed", any(project["changed"] or project["missing"] for project in projects))
+    output("changed", compared({"projects": projects}))
 
 
 def compare(page, checked, repo, linked):
@@ -157,8 +157,12 @@ def update(fix=""):
 
 
 def review():
-    """Review the edit. If that blocks it, let the first agent fix it once, and review the result."""
-    if edited():
+    """Review the edit. If that blocks it, let the first agent fix it once, and review the result.
+
+    New dates hide the changes from the next run, so "nothing to edit" has a review too before the dates are renewed.
+    """
+    batch = load("batch.json")
+    if edited() or batch["stale"] and compared(batch):
         review_edit()
         if blocks(load("review.json")):
             save("first.json", load("review.json"))
@@ -172,6 +176,11 @@ def review_edit():
     run_agent("review", (HERE / "review.md").read_text(), "--tools", "Read,Glob,Grep", "--max-budget-usd", "5")
 
 
+def compared(batch):
+    """Whether the first agent had something to compare."""
+    return any(project["changed"] or project["missing"] for project in batch["projects"])
+
+
 def blocks(review):
     return any(item["blocking"] for item in review["findings"])
 
@@ -179,14 +188,13 @@ def blocks(review):
 def package():
     batch, pages = load("batch.json"), edited()
     # What the agent returned. If it had something to compare and its file is missing, the run stops here.
-    compared = any(project["changed"] or project["missing"] for project in batch["projects"])
-    found = load("update.json") if compared else {"changes": [], "elsewhere": []}
+    found = load("update.json") if compared(batch) else {"changes": [], "elsewhere": []}
     first = load("first.json") if (WORK / "first.json").exists() else None
-    # Every edit has a review, also one that the fix took back. A missing file stops the run too.
-    review = load("review.json") if pages or first else None
     unedited = page_names(found) - pages
     if unedited:
         sys.exit(f"The agent reports a change to a page that it did not edit: {sorted(unedited)}")
+    # These have a review, also an edit that the fix took back. A missing file stops the run too.
+    review = load("review.json") if pages or first or batch["stale"] and compared(batch) else None
     waits = list(reasons_to_wait(batch["projects"], pages, found, review))
     propose = bool(pages or waits or batch["stale"])
     if propose:
