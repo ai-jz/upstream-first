@@ -15,7 +15,7 @@ Open an issue first to change the principles, the checklist before review, or ho
 
 The skill asks for the failing case without and with the change. Here that means:
 
-- **Text that changes what an agent does:** give the same request to two agents with fresh context, one with the old text and one with the new, or without and with a new page. Choose a request that the old text gets wrong, and one that it gets right. Write down the right answer to each before the first run. Agents vary, so run each request at least three times with each text.
+- **Text that changes what an agent does:** give the same request to two agents with fresh context, one with the old text and one with the new, or without and with a new page. Choose a request that the old text gets wrong, and one that it gets right. Write down the right answer to each before the first run. Agents vary, so run each request at least three times with each text; after a later edit, repeat the new text's runs that it can affect. If you find no request that the old text gets wrong, say so, and link the real case behind the change: the runs then show only that the new text does no harm.
 - **Hook:** add a test that fails without the change, and paste what the hook prints in a real Claude Code session.
 - **A fact about a project:** link the project's own rule, and update the date on its page.
 
