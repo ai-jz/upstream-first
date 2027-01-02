@@ -1,10 +1,11 @@
 # SGLang
 
-[`sgl-project/sglang`](https://github.com/sgl-project/sglang). Checked 2026-12-30.
+[`sgl-project/sglang`](https://github.com/sgl-project/sglang). Checked 2027-01-01.
 
 ## Their rules
 
 - [`AGENTS.md`](https://github.com/sgl-project/sglang/blob/main/AGENTS.md): read it before you plan a change. It names the rules for the files you touch and the `simplify-pr` skill to run before you open a pull request
+- [Their skills](https://github.com/sgl-project/sglang/tree/main/.agents/skills)
 - [Contribution guide](https://docs.sglang.io/docs/developer_guide/contribution_guide) and [pull request template](https://github.com/sgl-project/sglang/blob/main/.github/pull_request_template.md)
 - [`MAINTAINER.md`](https://github.com/sgl-project/sglang/blob/main/.github/MAINTAINER.md): how a pull request gets merged, and the Merge Oncalls for each area
 - [Unit test admission](https://github.com/sgl-project/sglang/blob/main/.claude/rules/unit-test-admission.md)
