@@ -102,6 +102,7 @@ Mark it ready when all of these hold for the current head. In Claude Code this p
 - Answer every finding, from a person or a bot, with a fix or with evidence. Judge a finding by its evidence, not by who raised it.
 - Wait for the reviewers that are still running, then push related fixes together.
 - A valid finding outside the change's purpose becomes a named follow-up, unless a maintainer wants it here.
+- An approval is not the merge. Keep the branch free of conflicts, find out who can merge, and ask them once the checks pass.
 - Raise a disagreement once. If the project declines the change, stop and tell the person.
 
 ## After the merge
