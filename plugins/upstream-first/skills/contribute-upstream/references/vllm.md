@@ -1,27 +1,34 @@
 # vLLM
 
-[`vllm-project/vllm`](https://github.com/vllm-project/vllm). Checked 2026-12-29.
+[`vllm-project/vllm`](https://github.com/vllm-project/vllm). Checked 2027-01-01.
 
 ## Their rules
 
 - [Contribution guide](https://github.com/vllm-project/vllm/blob/main/docs/contributing/README.md) and [pull request template](https://github.com/vllm-project/vllm/blob/main/.github/PULL_REQUEST_TEMPLATE.md)
 - [`AGENTS.md`](https://github.com/vllm-project/vllm/blob/main/AGENTS.md) and the [agent workflow guide](https://github.com/vllm-project/vllm/blob/main/docs/contributing/agent-workflow.md); some folders have their own `AGENTS.md`
 - [`pr-checklist` skill](https://github.com/vllm-project/vllm/blob/main/.agents/skills/pr-checklist/SKILL.md): agents must run it before opening a pull request, drafts included
+- [Their other skills](https://github.com/vllm-project/vllm/tree/main/.agents/skills). [`review-vllm-security`](https://github.com/vllm-project/vllm/blob/main/.agents/skills/review-vllm-security/SKILL.md) also covers log and error messages, which its description does not say
 
 ## Easy to miss
 
-- **Breaking the contribution policy can lead to an automatic ban.** No duplicate work, no one-off tiny edits, and no pull request made by an agent alone: the person must understand the change, review every changed line and run the tests.
+- **Breaking the contribution policy can lead to an automatic ban.** No duplicate work, no one-off tiny edits, and no pull request made by an agent alone: the person must understand the change, review every changed line and run the tests. Low-effort agent work is closed with the label [`closed-as-slop`](https://github.com/vllm-project/vllm/pulls?q=label%3Aclosed-as-slop), most often many small pull requests from one author.
 - **AI help must be disclosed**: in the description, and with a commit trailer such as `Co-authored-by:`. The description must also say why the work is not a duplicate, and give the test commands with their results.
 - Every commit needs a DCO sign-off. Titles start with bracketed tags, such as `[Bugfix][Scheduler]`.
 - User-visible changes update the rendered docs in the same pull request.
 - vLLM's bot removes everything below the template's `BEFORE SUBMITTING` line, so put the `## For maintainers` note above it.
 - Contributors without write access may have at most 6 open pull requests.
+- **CI may not run your test.** [`tests/AGENTS.md`](https://github.com/vllm-project/vllm/blob/main/tests/AGENTS.md) says to check that a step selects it, and to update the step if not. The step can also be commented out; then put the test in a fitting file that CI does run. If CI cannot run it, say so in the description and show your own run.
+- **Nobody may have been asked to review.** GitHub asks only the owners of the changed paths in [`CODEOWNERS`](https://github.com/vllm-project/vllm/blob/main/.github/CODEOWNERS). If there are none, tell the person: the contribution guide says to pick a reviewer by area or ask in `#pr-reviews` on [vLLM's Slack](https://slack.vllm.ai). After 7 days without a review, it allows a ping.
 
 ## Ask first
 
 - A major architectural change, over 500 lines without kernel, data, config and test code, needs an RFC issue.
 - Avoid changing the core files that `AGENTS.md` lists, such as the scheduler and the model runner. When you must, agree on the design with the person first.
 - Explain why existing controls or automatic selection are not enough before adding a flag, config field or environment variable.
+
+## Our defaults
+
+- Combine small changes that belong together. When several similar ones must stay apart, mark one or two ready at a time. Unrelated fixes do not wait.
 
 ## Performance claims
 

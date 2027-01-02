@@ -1,13 +1,13 @@
 # Dynamo and frontend-crates
 
-[`ai-dynamo/dynamo`](https://github.com/ai-dynamo/dynamo) and [`ai-dynamo/frontend-crates`](https://github.com/ai-dynamo/frontend-crates). Checked 2026-12-29.
+[`ai-dynamo/dynamo`](https://github.com/ai-dynamo/dynamo) and [`ai-dynamo/frontend-crates`](https://github.com/ai-dynamo/frontend-crates). Checked 2027-01-01.
 
 **Pick the right repository.** The protocol, renderer, tokenizer and parser crates live in frontend-crates; Dynamo uses their released versions. Integration code lives in Dynamo.
 
 ## Their rules
 
-- Dynamo: [`CONTRIBUTING.md`](https://github.com/ai-dynamo/dynamo/blob/main/CONTRIBUTING.md), [contribution flow](https://github.com/ai-dynamo/dynamo/blob/main/docs/fern/pages/community/contributing/contribution-flow.mdx), [`AGENTS.md`](https://github.com/ai-dynamo/dynamo/blob/main/AGENTS.md), and its `pr-checklist` skill, which runs `dynamo-perf-best-practices` for hot paths
-- frontend-crates: [`CONTRIBUTING.md`](https://github.com/ai-dynamo/frontend-crates/blob/main/CONTRIBUTING.md) and [`AGENTS.md`](https://github.com/ai-dynamo/frontend-crates/blob/main/AGENTS.md)
+- Dynamo: [`CONTRIBUTING.md`](https://github.com/ai-dynamo/dynamo/blob/main/CONTRIBUTING.md), [contribution flow](https://github.com/ai-dynamo/dynamo/blob/main/docs/fern/pages/community/contributing/contribution-flow.mdx), [`AGENTS.md`](https://github.com/ai-dynamo/dynamo/blob/main/AGENTS.md), and [its skills](https://github.com/ai-dynamo/dynamo/tree/main/skills), such as `dynamo-issue-first` and `pr-checklist`, which runs `dynamo-perf-best-practices` for hot paths
+- frontend-crates: [`CONTRIBUTING.md`](https://github.com/ai-dynamo/frontend-crates/blob/main/CONTRIBUTING.md), [`AGENTS.md`](https://github.com/ai-dynamo/frontend-crates/blob/main/AGENTS.md) and [its skills](https://github.com/ai-dynamo/frontend-crates/tree/main/.agents/skills)
 
 ## Ask first
 
