@@ -1,0 +1,109 @@
+name: Refresh project pages
+
+# Reads what the projects changed in their contribution rules, and opens a pull request when a project page is out of
+# date. It merges that pull request, or leaves it a draft when a person must decide. CLAUDE.md, "Refreshing the project
+# pages", says how it works. It needs:
+# - the environment `refresh-pages`, limited to the default branch, with the secret CLAUDE_CODE_OAUTH_TOKEN from
+#   `claude setup-token`, which lasts a year;
+# - the repository setting "Allow GitHub Actions to create and approve pull requests".
+on:
+  schedule:
+    - cron: "23 14 * * 1" # the only place that says how often
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: refresh-pages
+
+jobs:
+  # Runs the agents, and can write nothing to the repository.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: refresh-pages
+      deployment: false
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      # Both come from a step that runs no agent.
+      propose: ${{ steps.package.outputs.propose }}
+      merge: ${{ steps.package.outputs.merge }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Look for a pull request that still waits
+        id: waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=$(gh pr list --app github-actions --json url --jq '.[0].url // empty')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          if [ -n "$url" ]; then echo "Merge or close $url first. This run did nothing." > "$GITHUB_STEP_SUMMARY"; fi
+      - name: Compare the rules
+        id: collect
+        if: steps.waiting.outputs.url == ''
+        run: python3 scripts/refresh-pages/refresh_pages.py collect
+      - name: Install Claude Code
+        if: steps.collect.outputs.changed == 'true'
+        run: npm install --global @anthropic-ai/claude-code@2.1.358
+      - name: Update the pages, review the update, and fix it at most once
+        if: steps.collect.outputs.changed == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          python3 scripts/refresh-pages/refresh_pages.py update
+          python3 scripts/refresh-pages/refresh_pages.py review
+      - name: Package the change
+        id: package
+        if: steps.collect.outcome == 'success'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }} # to make sure that it is not in the package
+        run: python3 scripts/refresh-pages/refresh_pages.py package
+      - uses: actions/upload-artifact@v7
+        if: steps.package.outputs.propose == 'true'
+        with:
+          name: proposal
+          path: tmp/refresh-pages/proposal
+
+  # Runs no agent. Only this job can push a branch, open a pull request and merge it.
+  propose:
+    needs: check
+    if: needs.check.outputs.propose == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/proposal
+      - name: Open the pull request, and merge it unless a person must decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ needs.check.outputs.merge != 'true' }}
+          PROPOSAL: ${{ runner.temp }}/proposal
+          BRANCH: refresh-pages/${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$BRANCH"
+          git apply --index --include="plugins/upstream-first/skills/contribute-upstream/references/*.md" "$PROPOSAL/change.patch"
+          git commit --file "$PROPOSAL/title.txt"
+          commit=$(git rev-parse HEAD)
+          git push origin "$BRANCH"
+          url=$(gh pr create --draft="$DRAFT" --head "$BRANCH" --title "$(cat "$PROPOSAL/title.txt")" \
+            --body-file "$PROPOSAL/body.md")
+          echo "$url" > "$GITHUB_STEP_SUMMARY"
+          if [ "$DRAFT" = false ]; then
+            # GitHub needs a moment after the pull request opens to find out whether it can be merged.
+            until [ "$(gh pr view "$url" --json mergeable --jq .mergeable)" != UNKNOWN ]; do sleep 5; done
+            # GitHub merges only this commit. If it refuses, the run fails here, and the pull request stays open.
+            # gh deletes the branch after the merge; with --repo, only the one on GitHub.
+            gh pr merge "$url" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$commit" --delete-branch
+          fi

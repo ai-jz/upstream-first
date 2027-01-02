@@ -21,7 +21,7 @@ The skill asks for the failing case without and with the change. Here that means
 
   If the two texts are within two right answers of each other after five runs of the request that the old text gets wrong, run five more of each and count all ten. If you find no request that the old text gets wrong, say so, and link the real case behind the change: the runs then show only that the new text did no harm on those requests. After a later edit to the text, repeat the new text's runs, or say in the description why the edit cannot change them.
 - **Hook:** add a test that fails without the change, and paste what the hook prints in a real Claude Code session.
-- **A fact about a project:** link the project's own rule, and update the date on its page.
+- **A fact about a project:** link the project's own rule, and leave the date on its page as it is.
 
 ## The pull request
 
