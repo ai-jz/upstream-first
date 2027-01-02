@@ -38,7 +38,7 @@ Show an end-to-end gain on a concrete serving workload, such as `vllm bench serv
 
 ## Review and merge
 
-**An approval may not come from a committer, and only a committer can merge.** Check the [committers list](https://github.com/vllm-project/vllm/blob/main/docs/governance/committers.md), then ask one for the area. [vllm#60655](https://github.com/vllm-project/vllm/pull/60655) was approved in October by someone not on it and had conflicts from early November; a committer merged it two days after its author updated it in late December.
+**An approval may not come from a committer, and only a committer can merge.** Check the [committers list](https://github.com/vllm-project/vllm/blob/main/docs/governance/committers.md), then ask one for the area.
 
 ## CI
 
