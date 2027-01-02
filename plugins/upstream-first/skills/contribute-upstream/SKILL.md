@@ -19,7 +19,7 @@ When no rule below fits, decide by these.
 
 ## Authority
 
-This skill grants none. Work that stays local, such as reproducing, coding, testing and drafting text, needs no go-ahead. Publishing does: an issue, a pull request, a push to a public branch, a reply or a request for review. One go-ahead for the task covers all of these. Each merge needs the person's word for that pull request. Where their own instructions already settle a question that this skill would have you ask, follow them instead of asking again.
+This skill grants none. Work that stays local, such as reproducing, coding, testing and drafting text, needs no go-ahead. Publishing does: an issue, a pull request, a push to a public branch, a reply or a request for review. One go-ahead for the task covers all of these. Each merge needs the person's word for that pull request, and so does asking someone else to merge it. Where their own instructions already settle a question that this skill would have you ask, follow them instead of asking again.
 
 The person, not you, is the contributor and answers for the change. Add a DCO sign-off only with their agreement, because it is their statement, and never say for them that they have read the diff.
 
