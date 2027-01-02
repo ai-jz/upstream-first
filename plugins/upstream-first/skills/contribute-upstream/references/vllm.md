@@ -36,6 +36,10 @@
 
 Show an end-to-end gain on a concrete serving workload, such as `vllm bench serve`; a microbenchmark alone is not enough. Give results for `main` and for the change with full commands, commit IDs, hardware and Python version, and attach the raw output. Results from Python 3.12 or older do not count; the workflow guide lists the versions that do.
 
+## Review and merge
+
+**An approval may not come from a committer, and only a committer can merge.** Check the [committers list](https://github.com/vllm-project/vllm/blob/main/docs/governance/committers.md), then ask one for the area.
+
 ## CI
 
 New commits do not start CI. Once the pull request is approved or labeled `ready`, both of which survive a push, its author can comment `/ci run`, or `/ci retry` for failed jobs only. Without write access, an author cannot start a second full run on the same commit. If the branch is behind, the bot merges the target branch into it first, so pull before you push again.

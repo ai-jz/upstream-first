@@ -19,7 +19,7 @@ When no rule below fits, decide by these.
 
 ## Authority
 
-This skill grants none. Work that stays local, such as reproducing, coding, testing and drafting text, needs no go-ahead. Publishing does: an issue, a pull request, a push to a public branch, a reply or a request for review. One go-ahead for the task covers all of these. Each merge needs the person's word for that pull request. Where their own instructions already settle a question that this skill would have you ask, follow them instead of asking again.
+This skill grants none. Work that stays local, such as reproducing, coding, testing and drafting text, needs no go-ahead. Publishing does: an issue, a pull request, a push to a public branch, a reply or a request for review. One go-ahead for the task covers all of these. Each merge needs the person's word for that pull request, and so does asking someone else to merge it. Where their own instructions already settle a question that this skill would have you ask, follow them instead of asking again.
 
 The person, not you, is the contributor and answers for the change. Add a DCO sign-off only with their agreement, because it is their statement, and never say for them that they have read the diff.
 
@@ -102,6 +102,7 @@ Mark it ready when all of these hold for the current head. In Claude Code this p
 - Answer every finding, from a person or a bot, with a fix or with evidence. Judge a finding by its evidence, not by who raised it.
 - Wait for the reviewers that are still running, then push related fixes together.
 - A valid finding outside the change's purpose becomes a named follow-up, unless a maintainer wants it here.
+- An approval is not the merge. Keep the branch free of conflicts, find out who can merge, and ask them once the checks pass.
 - Raise a disagreement once. If the project declines the change, stop and tell the person.
 
 ## After the merge
