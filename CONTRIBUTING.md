@@ -15,10 +15,11 @@ Open an issue first to change the principles, the checklist before review, or ho
 
 The skill asks for the failing case without and with the change. Here that means:
 
-- **Text that changes what an agent does:** give the same request to two agents with fresh context, one with the old text and one with the new, or without and with a new page. Choose a request that the old text gets wrong, and one that it gets right. Write down the right answer to each before the first run. Agents vary, so run each request at least five times with each text, and at least ten times when the change is important (below). After a later edit, repeat the new text's runs that it can affect. If you find no request that the old text gets wrong, say so, and link the real case behind the change: the runs then show only that the new text does no harm. A change is important when one of these is true:
+- **Text that changes what an agent does:** give the same request to two agents with fresh context, one with the old text and one with the new, or without and with a new page. Choose a request that the old text gets wrong, and one that it gets right. Write down the right answer to each before the first run. Agents vary, so run each request at least five times with each text, with a new agent each time. Run it at least ten times when the change is important, which means that either of these is true:
   - It changes the principles, the rules on authority or the checklist before review, which reach every pull request made with the plugin.
-  - An agent that gets it wrong does something hard to take back, such as publishing or merging too early, or breaking a rule for which a project bans people.
-  - Five runs of the request that the old text gets wrong do not show a clear difference between the texts.
+  - The changed text itself decides whether an agent does something hard to take back, such as publishing or merging, or breaks a rule for which a project bans people.
+
+  If the two texts are within two right answers of each other after five runs of the request that the old text gets wrong, run five more of each and count all ten. If you find no request that the old text gets wrong, say so, and link the real case behind the change: the runs then show only that the new text did no harm on those requests. After a later edit to the text, repeat the new text's runs, or say in the description why the edit cannot change them.
 - **Hook:** add a test that fails without the change, and paste what the hook prints in a real Claude Code session.
 - **A fact about a project:** link the project's own rule, and update the date on its page.
 
