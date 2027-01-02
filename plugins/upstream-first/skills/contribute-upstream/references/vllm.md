@@ -18,17 +18,19 @@
 - vLLM's bot removes everything below the template's `BEFORE SUBMITTING` line, so put the `## For maintainers` note above it.
 - Contributors without write access may have at most 6 open pull requests.
 - **CI may not run your test.** [`tests/AGENTS.md`](https://github.com/vllm-project/vllm/blob/main/tests/AGENTS.md) says to check that a step selects it, and to update the step if not. The step can also be commented out; then put the test in a fitting file that CI does run. If CI cannot run it, say so in the description and show your own run.
-- **Nobody may have been asked to review.** GitHub asks only the owners of the changed paths in [`CODEOWNERS`](https://github.com/vllm-project/vllm/blob/main/.github/CODEOWNERS). If there are none, tell the person: the contribution guide says to pick a reviewer by area or ask in `#pr-reviews` on [vLLM's Slack](https://slack.vllm.ai). After 7 days without a review, it allows a ping.
+- **Check that someone was asked to review.** Once the pull request is ready, GitHub asks only the owners of the changed paths in [`CODEOWNERS`](https://github.com/vllm-project/vllm/blob/main/.github/CODEOWNERS). If there are none, tell the person: the contribution guide says to pick a reviewer by area or ask in `#pr-reviews` on [vLLM's Slack](https://slack.vllm.ai). After 7 days without a review, it allows a ping.
 
 ## Ask first
 
 - A major architectural change, over 500 lines without kernel, data, config and test code, needs an RFC issue.
 - Avoid changing the core files that `AGENTS.md` lists, such as the scheduler and the model runner. When you must, agree on the design with the person first.
 - Explain why existing controls or automatic selection are not enough before adding a flag, config field or environment variable.
+- Report a suspected vulnerability privately, with the person's go-ahead, through the form in [`SECURITY.md`](https://github.com/vllm-project/vllm/blob/main/SECURITY.md), before an issue, a pull request or a public branch shows it. vLLM's team rates it, and the fix is a public pull request only once they accept it as moderate or low. If you are unsure whether something counts, such as information in a log, ask the person first.
 
 ## Our defaults
 
-- Combine small changes that belong together. When several similar ones must stay apart, mark one or two ready at a time. Unrelated fixes do not wait.
+- Give the person one command that runs the relevant tests, and have their result before you open the pull request: vLLM wants the submitter to run them. If they lack the hardware, agree with them how to validate the change, and say so in the description.
+- Combine small changes that belong together. When several similar ones must stay apart, mark one or two ready at a time. An unrelated fix for a problem that someone met need not wait.
 
 ## Performance claims
 
